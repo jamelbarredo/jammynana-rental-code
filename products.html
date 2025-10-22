@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body class="products-page">
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Rentals</a>
+        <a href="about.html">About Us</a>
+      </div>
+      <a href="profile.html" id="profileLink" class="profile-link">
+        <img src="profile.png" alt="Profile" class="profile-icon">
+        <span class="profile-name"></span>
+      </a>
+      <a href="#" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</a>
+      <a href="login.html" id="loginBtn">Login</a>
+    </nav>
+  </header>
+
+  <main style="text-align: center; padding: 2em;">
+    <section class="hero" style="padding: 2em;">
+      <h2>Our Equipment Rentals</h2>
+      <p>Professional sound and lighting equipment for every occasion</p>
+    </section>
+
+    <!-- Product Filters Section -->
+    <section style="max-width: 1400px; margin: 2em auto; padding: 1.5em; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 12px; border: 1px solid #334155;">
+      <h3 style="color: #f69; margin-bottom: 1.5em; text-align: left;">🔍 Filter & Search</h3>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5em;">
+        <!-- Search Bar -->
+        <div>
+          <label style="display: block; color: #cbd5e1; margin-bottom: 0.5em; font-weight: 500;">Search Products</label>
+          <input type="text" id="searchInput" placeholder="e.g., DJ, lights, microphone..." style="width: 100%; padding: 0.8em; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9;" onkeyup="filterProducts()">
+        </div>
+
+        <!-- Category Filter -->
+        <div>
+          <label style="display: block; color: #cbd5e1; margin-bottom: 0.5em; font-weight: 500;">Category</label>
+          <select id="categoryFilter" style="width: 100%; padding: 0.8em; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f1f5f9;" onchange="filterProducts()">
+            <option value="">All Categories</option>
+            <option value="lighting">💡 Lighting Equipment</option>
+            <option value="dj">🎧 DJ Equipment</option>
+            <option value="audio">🔊 Audio Equipment</option>
+            <option value="effects">✨ Special Effects</option>
+            <option value="accessories">🎁 Accessories</option>
+          </select>
+        </div>
+
+        <!-- Price Range Filter -->
+        <div>
+          <label style="display: block; color: #cbd5e1; margin-bottom: 0.5em; font-weight: 500;">Price Range: ₱<span id="priceDisplay">0</span> - ₱<span id="priceDisplay2">10000</span></label>
+          <input type="range" id="priceSlider" min="0" max="10000" step="100" value="10000" style="width: 100%; cursor: pointer;" oninput="updatePriceDisplay(); filterProducts();">
+        </div>
+      </div>
+      
+      <div style="margin-top: 1em; text-align: left; color: #94a3b8; font-size: 0.9em;">
+        <span id="resultsCount">Showing all products</span>
+        <button onclick="resetFilters()" style="float: right; background: #7c3aed; color: #fff; border: none; padding: 0.5em 1em; border-radius: 6px; cursor: pointer; font-size: 0.9em;">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- Category: Lighting Equipment -->
+    <section style="max-width: 1400px; margin: 0 auto; padding: 2em;">
+      <h2 style="color: #f69; text-align: left; margin-bottom: 1em; border-bottom: 2px solid #f69; padding-bottom: 0.5em;">
+        💡 Lighting Equipment
+      </h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2em;">
+        <div class="product" data-category="lighting" data-price="3500">
+          <img src="moving-head-laser.jpg" alt="Moving Head Laser Light">
+          <h3>10W RGB Moving Head Laser</h3>
+          <p>₱3,500 per day</p>
+          <button class="btn" onclick="showProductDetails('moving-head-laser')">View Details</button>
+        </div>
+
+        <div class="product" data-category="lighting" data-price="2500">
+          <img src="led-blinder.jpg" alt="4 Eyes LED Blinder">
+          <h3>4 Eyes LED Blinder Light</h3>
+          <p>₱2,500 per day</p>
+          <button class="btn" onclick="showProductDetails('led-blinder')">View Details</button>
+        </div>
+
+        <div class="product" data-category="lighting" data-price="1800">
+          <img src="par-can-lights.jpg" alt="Par Can Lights">
+          <h3>Professional Par Can Lights</h3>
+          <p>₱1,800 per day</p>
+          <button class="btn" onclick="showProductDetails('par-can-lights')">View Details</button>
+        </div>
+
+        <div class="product" data-category="lighting" data-price="2200">
+          <img src="cob-par-light.jpg" alt="COB Par Light">
+          <h3>COB Par Warm Wash Light</h3>
+          <p>₱2,200 per day</p>
+          <button class="btn" onclick="showProductDetails('cob-par-light')">View Details</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category: DJ Equipment -->
+    <section style="max-width: 1400px; margin: 0 auto; padding: 2em;">
+      <h2 style="color: #f69; text-align: left; margin-bottom: 1em; border-bottom: 2px solid #f69; padding-bottom: 0.5em;">
+        🎧 DJ Equipment
+      </h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2em;">
+        <div class="product" data-category="dj" data-price="4500">
+          <img src="pioneer-flx6.jpg" alt="Pioneer DJ Controller">
+          <h3>Fashion Microphone</h3>
+          <p>₱4,500 per day</p>
+          <button class="btn" onclick="showProductDetails('pioneer-flx6')">View Details</button>
+        </div>
+
+        <div class="product" data-category="dj" data-price="6500">
+          <img src="behringer-x32.jpg" alt="Behringer X32">
+          <h3>Behringer X32 Digital Mixer</h3>
+          <p>₱6,500 per day</p>
+          <button class="btn" onclick="showProductDetails('behringer-x32')">View Details</button>
+        </div>
+
+        <div class="product" data-category="dj" data-price="8500">
+          <img src="product2.jpg" alt="DJ Booth Package">
+          <h3>Complete DJ Booth Package</h3>
+          <p>₱8,500 per day</p>
+          <button class="btn" onclick="showProductDetails('dj-booth-package')">View Details</button>
+        </div>
+
+        <div class="product" data-category="dj" data-price="2800">
+          <img src="product 5.jpg.jpg" alt="DJ Controller">
+          <h3>Professional DJ Controller</h3>
+          <p>₱2,800 per day</p>
+          <button class="btn" onclick="showProductDetails('dj-controller')">View Details</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category: Audio Equipment -->
+    <section style="max-width: 1400px; margin: 0 auto; padding: 2em;">
+      <h2 style="color: #f69; text-align: left; margin-bottom: 1em; border-bottom: 2px solid #f69; padding-bottom: 0.5em;">
+        🔊 Audio Equipment
+      </h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2em;">
+        <div class="product" data-category="audio" data-price="5500">
+          <img src="line-array-speakers.jpg" alt="Line Array Speakers">
+          <h3>Dual 10" Line Array Speakers</h3>
+          <p>₱5,500 per day</p>
+          <button class="btn" onclick="showProductDetails('line-array-speakers')">View Details</button>
+        </div>
+
+        <div class="product" data-category="audio" data-price="3500">
+          <img src="product3.jpg" alt="High Power Speakers">
+          <h3>High Power PA Speakers</h3>
+          <p>₱3,500 per day</p>
+          <button class="btn" onclick="showProductDetails('high-power-speakers')">View Details</button>
+        </div>
+
+        <div class="product" data-category="audio" data-price="3200">
+          <img src="wireless-mic-8ch.jpg" alt="Wireless Microphone Set">
+          <h3>8-Channel Wireless Mic System</h3>
+          <p>₱3,200 per day</p>
+          <button class="btn" onclick="showProductDetails('wireless-mic-8ch')">View Details</button>
+        </div>
+
+        <div class="product" data-category="audio" data-price="800">
+          <img src="product1.jpg" alt="Mini Mic Set">
+          <h3>Mini Wireless Mic Set</h3>
+          <p>₱800 per day</p>
+          <button class="btn" onclick="showProductDetails('mini-mic-set')">View Details</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category: Special Effects -->
+    <section style="max-width: 1400px; margin: 0 auto; padding: 2em;">
+      <h2 style="color: #f69; text-align: left; margin-bottom: 1em; border-bottom: 2px solid #f69; padding-bottom: 0.5em;">
+        💨 Special Effects
+      </h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2em;">
+        <div class="product" data-category="effects" data-price="2800">
+          <img src="fog-machine.jpg" alt="Fog Machine">
+          <h3>1500W DMX Fog Machine</h3>
+          <p>₱2,800 per day</p>
+          <button class="btn" onclick="showProductDetails('fog-machine-1500w')">View Details</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category: Accessories & Extras -->
+    <section style="max-width: 1400px; margin: 0 auto; padding: 2em;">
+      <h2 style="color: #f69; text-align: left; margin-bottom: 1em; border-bottom: 2px solid #f69; padding-bottom: 0.5em;">
+        🎵 Accessories & Extras
+      </h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2em;">
+        <div class="product" data-category="accessories" data-price="500">
+          <img src="dj-headphones.jpg" alt="Professional Headphones">
+          <h3>Professional DJ Headphones</h3>
+          <p>₱500 per day</p>
+          <button class="btn" onclick="showProductDetails('dj-headphones')">View Details</button>
+        </div>
+
+        <div class="product" data-category="accessories" data-price="1200">
+          <img src="stage-backdrop.jpg" alt="Stage Backdrop">
+          <h3>Rock Band Stage Backdrop</h3>
+          <p>₱1,200 per day</p>
+          <button class="btn" onclick="showProductDetails('stage-backdrop')">View Details</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rental Policies Section -->
+  <section class="policies-section" style="max-width: 1200px; margin: 3em auto; padding: 2em;">
+  <h2 style="text-align: center; margin-bottom: 2em; font-size: 2em; background: linear-gradient(135deg, var(--accent-pink), #ff1493); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent;">
+      📋 Rental Policies & Guidelines
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2em;">
+      <div class="policy-card">
+        <div class="policy-icon">📅</div>
+        <h3>Booking & Reservation</h3>
+        <ul>
+          <li>Advance booking recommended (at least 3 days)</li>
+          <li>50% deposit required to confirm booking</li>
+          <li>Full payment upon delivery or pickup</li>
+          <li>Booking confirmation via email/SMS</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">⏰</div>
+        <h3>Rental Duration</h3>
+        <ul>
+          <li>Minimum rental: 1 day (24 hours)</li>
+          <li>Pickup time: 8:00 AM - 6:00 PM</li>
+          <li>Return time: Same as pickup time</li>
+          <li>Late returns: ₱500 per hour penalty</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">🚚</div>
+        <h3>Delivery & Setup</h3>
+        <ul>
+          <li>Free delivery within 10km radius</li>
+          <li>₱200/km beyond 10km</li>
+          <li>Professional setup service available</li>
+          <li>Technical support during event</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">💳</div>
+        <h3>Payment Methods</h3>
+        <ul>
+          <li>GCash / PayMaya</li>
+          <li>Bank Transfer (BPI, BDO, Metrobank)</li>
+          <li>Cash on Delivery</li>
+          <li>Installment for bulk bookings</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">🛡️</div>
+        <h3>Security Deposit</h3>
+        <ul>
+          <li>Required for all rentals</li>
+          <li>Amount: 50% of total rental fee</li>
+          <li>Refunded after equipment return</li>
+          <li>Inspection must be passed</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">❌</div>
+        <h3>Cancellation Policy</h3>
+        <ul>
+          <li>Free cancellation: 7 days before event</li>
+          <li>50% refund: 3-6 days before</li>
+          <li>No refund: Less than 3 days</li>
+          <li>Rescheduling allowed once</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">⚠️</div>
+        <h3>Damage & Loss</h3>
+        <ul>
+          <li>Customer liable for damages</li>
+          <li>Minor damages: Repair cost deducted</li>
+          <li>Major damages: Full replacement cost</li>
+          <li>Lost items: Market value charged</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <div class="policy-icon">📞</div>
+        <h3>Support & Assistance</h3>
+        <ul>
+          <li>24/7 emergency hotline</li>
+          <li>On-site technical support available</li>
+          <li>Equipment replacement if faulty</li>
+          <li>Free consultation before booking</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background: var(--bg-card); padding: 1.5em; border-radius: 12px; margin-top: 2em; border-left: 4px solid var(--accent-pink);">
+      <h3 style="color: var(--accent-pink); margin-bottom: 1em;">⚡ Important Notes</h3>
+      <ul style="color: var(--text-secondary); line-height: 1.8;">
+        <li>Equipment must be returned in same condition as received</li>
+        <li>Customer responsible for equipment during rental period</li>
+        <li>Valid ID required for all rentals</li>
+        <li>Contract signing mandatory for rentals above ₱10,000</li>
+        <li>Insurance available for high-value equipment</li>
+        <li>Discounts available for repeat customers and bulk bookings</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Reviews Section -->
+  <section class="reviews-section" style="max-width: 1000px; margin: 2em auto;">
+    <h3>Customer Reviews</h3>
+    
+    <div class="rating-summary">
+      <div>
+        <div class="rating-number" id="averageRating">5.0</div>
+        <div class="stars" id="averageStars">★★★★★</div>
+        <p style="color: #999; margin-top: 0.5em;"><span id="totalReviews">0</span> Reviews</p>
+      </div>
+    </div>
+
+    <div id="reviewsList">
+      <!-- Reviews will be loaded here -->
+    </div>
+
+    <div class="review-form">
+      <h4 style="color: #f69; margin-bottom: 1em; text-align: center;">Leave a Review</h4>
+      <form onsubmit="submitReview(event)">
+        <div class="star-rating" id="starRating">
+          <span onclick="setRating(1)">★</span>
+          <span onclick="setRating(2)">★</span>
+          <span onclick="setRating(3)">★</span>
+          <span onclick="setRating(4)">★</span>
+          <span onclick="setRating(5)">★</span>
+        </div>
+        <input type="hidden" id="ratingValue" value="5">
+        <input type="text" id="reviewerName" placeholder="Your Name" required style="width: 100%; margin: 0.5em 0; padding: 0.8em; border-radius: 8px; background: #222; border: 1px solid #444; color: #fff;">
+        <textarea id="reviewText" placeholder="Share your experience..." required style="width: 100%; min-height: 100px; margin: 0.5em 0; padding: 0.8em; border-radius: 8px; background: #222; border: 1px solid #444; color: #fff; resize: vertical;"></textarea>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 0.5em;">Submit Review</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Product Details Modal -->
+  <div id="productModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating Chat Support Widget -->
+  <div class="chat-widget">
+    <div class="chat-button" onclick="toggleChat()" id="chatButton">
+      💬
+    </div>
+    <div class="chat-box" id="chatBox" style="display: none;">
+      <div class="chat-header">
+        <h4>Chat Support</h4>
+        <span onclick="toggleChat()" style="cursor: pointer; font-size: 1.5em;">&times;</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="bot-message">Hello Baby! Unsay cheka nimo?</div>
+      </div>
+      <div class="chat-input-container">
+        <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+        <button onclick="sendChatMessage()" class="btn" style="margin: 0; padding: 0.5em 1em;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+
+  <script src="ymss.js"></script>
+  <script>
+    window.onload = function() {
+      loadReviews();
+      // Load chat history for current user (if any)
+      try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        const convoId = currentUser ? currentUser.email : 'guest';
+        const msgs = getConversation(convoId) || [];
+        const messagesDiv = document.getElementById('chatMessages');
+        messagesDiv.innerHTML = '';
+        msgs.forEach(m => {
+          const el = document.createElement('div');
+          el.className = m.sender === 'admin' ? 'bot-message' : (m.sender === 'user' ? 'user-message' : 'bot-message');
+          el.textContent = m.text;
+          messagesDiv.appendChild(el);
+        });
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      } catch (e) { console.warn('chat load error', e); }
+    };
+
+    function toggleChat(force) {
+      try {
+        const chatBox = document.getElementById('chatBox');
+        const chatButton = document.getElementById('chatButton');
+        if (!chatBox || !chatButton) return;
+        const isActive = chatBox.classList.contains('active');
+        if (typeof force === 'boolean') {
+          if (force && !isActive) {
+            chatBox.classList.add('active');
+            chatButton.style.display = 'none';
+          }
+          if (!force && isActive) {
+            chatBox.classList.remove('active');
+            chatButton.style.display = 'flex';
+          }
+        } else {
+          chatBox.classList.toggle('active');
+          if (chatBox.classList.contains('active')) chatButton.style.display = 'none'; else chatButton.style.display = 'flex';
+        }
+        console.log('toggleChat products ->', chatBox.classList.contains('active') ? 'opened' : 'closed');
+      } catch (e) { console.warn('toggleChat error', e); }
+    }
+
+    // delegate click handlers for chat open/close (use closest to account for inner elements)
+    document.addEventListener('click', function(ev) {
+      const t = ev.target;
+      if (!t) return;
+      const btn = t.closest && t.closest('.chat-button');
+      if (btn) { ev.preventDefault(); toggleChat(true); return; }
+      const close = t.closest && t.closest('.chat-header') && t.tagName === 'SPAN';
+      if (close && t.textContent.trim() === '×') { ev.preventDefault(); toggleChat(false); return; }
+    });
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const messagesDiv = document.getElementById('chatMessages');
+      const message = input.value.trim();
+      
+      if (message) {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        const convoId = currentUser ? currentUser.email : 'guest';
+        const sender = currentUser ? 'user' : 'guest';
+
+        // Add user message
+        const userMsg = document.createElement('div');
+        userMsg.className = 'user-message';
+        userMsg.textContent = message;
+        messagesDiv.appendChild(userMsg);
+
+        // persist message
+        try {
+            addSupportMessageBroadcast({
+            id: 'MSG' + Date.now(),
+            conversationId: convoId,
+            email: currentUser ? currentUser.email : null,
+            sender: 'user',
+            text: message,
+            timestamp: Date.now(),
+            read: false
+          });
+        } catch (e) { console.warn('persist error', e); }
+        
+        input.value = '';
+        
+        // Simulate bot response
+        setTimeout(() => {
+          const botMsg = document.createElement('div');
+          botMsg.className = 'bot-message';
+          botMsg.textContent = getBotResponse(message);
+          messagesDiv.appendChild(botMsg);
+          try {
+            addSupportMessageBroadcast({
+              id: 'MSG' + (Date.now()+1),
+              conversationId: convoId,
+              email: currentUser ? currentUser.email : null,
+              sender: 'admin',
+              text: getBotResponse(message),
+              timestamp: Date.now()+1,
+              read: false
+            });
+          } catch (e) { console.warn('persist bot error', e); }
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }, 1000);
+        
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+    }
+
+    function getBotResponse(message) {
+      const msg = message.toLowerCase();
+      if (msg.includes('price') || msg.includes('cost') || msg.includes('₱')) {
+        return '💰 Our prices range from ₱500 to ₱8,500 per day depending on the equipment. Check each product for specific pricing!';
+      } else if (msg.includes('book') || msg.includes('rent') || msg.includes('reserve')) {
+        return '📅 To book, click "View Details" on any product and select your dates on the calendar. We\'ll guide you through the process!';
+      } else if (msg.includes('delivery') || msg.includes('setup')) {
+        return '🚚 We offer delivery and setup services! Contact us at 0912-345-6789 for delivery quotes.';
+      } else if (msg.includes('payment') || msg.includes('pay')) {
+        return '💳 We accept GCash, PayMaya, Bank Transfer, and Cash on Delivery. Payment details will be shown after booking.';
+      } else if (msg.includes('discount') || msg.includes('promo')) {
+        return '🎉 Use code FIRST10 for 10% off your first rental! More promos available for bulk bookings.';
+      } else if (msg.includes('hours') || msg.includes('time') || msg.includes('open')) {
+        return '⏰ We operate 24/7! You can book anytime online or call us at 0912-345-6789.';
+      } else {
+        return '👍 Thanks for your message! For immediate assistance, call us at 0912-345-6789 or email yagitmusic@gmail.com';
+      }
+    }
+    // Listen for incoming admin replies and append them to chat
+    window.addEventListener('storage', (e) => {
+      if (e.key !== 'supportMessages') return;
+      try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        const convoId = currentUser ? currentUser.email : 'guest';
+        const msgs = getConversation(convoId) || [];
+        const messagesDiv = document.getElementById('chatMessages');
+        const newMsgs = msgs.filter(m => m.sender === 'admin' && !m.read);
+        newMsgs.forEach(m => {
+          const botMsg = document.createElement('div');
+          botMsg.className = 'bot-message';
+          botMsg.textContent = m.text;
+          messagesDiv.appendChild(botMsg);
+        });
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      } catch (err) { console.warn('chat storage update', err); }
+    });
+
+    // BroadcastChannel listener for faster real-time updates
+    try {
+      if (supportChannel) {
+        supportChannel.onmessage = function(ev) {
+          if (ev.data && ev.data.type === 'new-message') {
+            const m = ev.data.message;
+            const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+            const convoId = currentUser ? currentUser.email : 'guest';
+            if (m.conversationId === convoId && m.sender === 'admin') {
+              const messagesDiv = document.getElementById('chatMessages');
+              const botMsg = document.createElement('div');
+              botMsg.className = 'bot-message';
+              botMsg.textContent = m.text;
+              messagesDiv.appendChild(botMsg);
+              messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+          }
+        };
+      }
+    } catch (e) { console.warn('supportChannel products', e); }
+  </script>
+</body>
+</html>

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    .about-section {
+      max-width: 800px;
+      margin: 2em auto;
+      padding: 2em;
+    }
+
+    .about-content {
+      background: linear-gradient(135deg, #1e1e1e, #111);
+      padding: 2em;
+      border-radius: 15px;
+      margin-bottom: 2em;
+      box-shadow: 0 0 15px rgba(255, 105, 180, 0.2);
+    }
+
+    .faq-section {
+      background: #222;
+      padding: 2em;
+      border-radius: 15px;
+      margin-bottom: 2em;
+    }
+
+    .faq-item {
+      background: #333;
+      margin-bottom: 1em;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #444;
+    }
+
+    .faq-question {
+      padding: 1.5em;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s;
+    }
+
+    .faq-question:hover {
+      background: #444;
+    }
+
+    .faq-question.active {
+      background: #444;
+      color: #f69;
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      padding: 0 1.5em;
+      color: #ddd;
+    }
+
+    .faq-answer.active {
+      max-height: 500px;
+      padding: 1.5em;
+    }
+
+    .contact-section {
+      background: linear-gradient(135deg, #1e1e1e, #111);
+      padding: 2em;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(255, 105, 180, 0.2);
+    }
+
+    .contact-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5em;
+      margin-top: 1.5em;
+    }
+
+    .contact-card {
+      background: #222;
+      padding: 1.5em;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid #444;
+    }
+
+    .contact-icon {
+      font-size: 2em;
+      margin-bottom: 0.5em;
+    }
+
+    .chat-widget {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .chat-button {
+      background: #f69;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5em;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 105, 180, 0.5);
+      transition: all 0.3s;
+    }
+
+    .chat-button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.7);
+    }
+
+    .chat-box {
+      display: none;
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 350px;
+      height: 450px;
+      background: linear-gradient(135deg, #1e1e1e, #111);
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .chat-box.active {
+      display: flex;
+    }
+
+    .chat-header {
+      background: #f69;
+      padding: 1em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1em;
+      overflow-y: auto;
+    }
+
+    .chat-input-container {
+      padding: 1em;
+      background: #222;
+      display: flex;
+      gap: 0.5em;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 0.8em;
+      border-radius: 20px;
+      background: #333;
+      border: 1px solid #444;
+      color: #fff;
+    }
+
+    .message {
+      margin-bottom: 1em;
+      padding: 0.8em;
+      border-radius: 10px;
+      max-width: 80%;
+    }
+
+    .message.bot {
+      background: #333;
+      margin-right: auto;
+    }
+
+    .message.user {
+      background: #f69;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Rentals</a>
+        <a href="about.html">About Us</a>
+      </div>
+      <a href="profile.html" id="profileLink" class="profile-link">
+        <img src="profile.png" alt="Profile" class="profile-icon">
+        <span class="profile-name"></span>
+      </a>
+      <a href="#" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</a>
+      <a href="login.html" id="loginBtn">Login</a>
+    </nav>
+  </header>
+
+  <div class="about-section">
+    <div class="about-content">
+      <h2 style="color: #f69; margin-bottom: 1em;">About Jammynana Rentals</h2>
+      <p style="line-height: 1.8; color: #ddd;">
+        We are a passionate local crew from Negros Oriental, dedicated to bringing the best sound experience to every event. 
+        Since 2019, we've been providing affordable and reliable sound system rentals for parties, weddings, corporate events, 
+        and more. Our commitment is to deliver powerful, professional-grade equipment that makes your occasion memorable.
+      </p>
+      <p style="line-height: 1.8; color: #ddd; margin-top: 1em;">
+        With years of experience in the industry, we understand what it takes to create the perfect atmosphere. 
+        Whether it's an intimate gathering or a large-scale celebration, Jammynana Rentals has you covered!
+      </p>
+    </div>
+
+    <div class="faq-section">
+      <h3 style="color: #f69; margin-bottom: 1.5em; text-align: center;">Frequently Asked Questions</h3>
+      
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          <span>How do I make a reservation?</span>
+          <span>▼</span>
+        </div>
+        <div class="faq-answer">
+          Simply browse our products, select your desired equipment, choose your rental dates, and complete the booking form. 
+          You'll receive a confirmation email once your reservation is processed.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          <span>What payment methods do you accept?</span>
+          <span>▼</span>
+        </div>
+        <div class="faq-answer">
+          We accept GCash, PayMaya, credit/debit cards, bank transfers, and cash on delivery. 
+          Choose your preferred payment method during checkout.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          <span>Do you offer delivery and setup?</span>
+          <span>▼</span>
+        </div>
+        <div class="faq-answer">
+          Yes! We provide delivery, setup, and pickup services within Negros Oriental. 
+          Additional fees may apply depending on your location. Contact us for details.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          <span>Can I cancel or modify my booking?</span>
+          <span>▼</span>
+        </div>
+        <div class="faq-answer">
+          Yes, you can cancel or modify your booking up to 48 hours before your rental date. 
+          Log in to your account and manage your bookings from your dashboard.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          <span>What if the equipment gets damaged?</span>
+          <span>▼</span>
+        </div>
+        <div class="faq-answer">
+          We provide insurance options for all our equipment. Minor wear and tear is expected, 
+          but significant damage will be assessed and charged accordingly. Please handle our equipment with care.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          <span>Do you have any promo codes?</span>
+          <span>▼</span>
+        </div>
+        <div class="faq-answer">
+          Yes! Use code "FIRST10" for 10% off your first booking, "WEEKEND20" for 20% off weekend rentals, 
+          or "VIP50" for 50% off (limited availability). Enter your code during checkout.
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-section">
+      <h3 style="color: #f69; margin-bottom: 1em; text-align: center;">Get In Touch</h3>
+      
+      <div class="contact-info">
+        <div class="contact-card">
+          <div class="contact-icon">📞</div>
+          <h4 style="color: #f69;">Phone</h4>
+          <p>0993 896 1551</p>
+          <p>0993 896 1551</p>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon">✉️</div>
+          <h4 style="color: #f69;">Email</h4>
+          <p>info@yagitmusic.com</p>
+          <p>support@yagitmusic.com</p>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon">📍</div>
+          <h4 style="color: #f69;">Location</h4>
+          <p>Negros Oriental</p>
+          <p>Philippines</p>
+        </div>
+
+        <div class="contact-card">
+          <div class="contact-icon">⏰</div>
+          <h4 style="color: #f69;">Hours</h4>
+          <p>Mon-Sat: 8AM-8PM</p>
+          <p>Sun: 9AM-6PM</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Chat Widget -->
+  <div class="chat-widget">
+    <div class="chat-box" id="chatBox">
+      <div class="chat-header">
+        <span><strong>Jammynana Rentals Support</strong></span>
+        <span id="chatCloseBtn" style="cursor: pointer;">✕</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message bot">
+          Hello! 👋 Welcome to Jammynana Rentals! How can I help you today?
+        </div>
+      </div>
+      <div class="chat-input-container">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="btn" onclick="sendMessage()" style="padding: 0.8em 1.2em;">Send</button>
+      </div>
+    </div>
+    <div class="chat-button" onclick="toggleChat()">💬</div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+
+  <script src="ymss.js"></script>
+  <script>
+    function toggleFAQ(element) {
+      const answer = element.nextElementSibling;
+      const allQuestions = document.querySelectorAll('.faq-question');
+      const allAnswers = document.querySelectorAll('.faq-answer');
+      
+      // Close all other FAQs
+      allQuestions.forEach(q => {
+        if (q !== element) q.classList.remove('active');
+      });
+      allAnswers.forEach(a => {
+        if (a !== answer) a.classList.remove('active');
+      });
+      
+      // Toggle current FAQ
+      element.classList.toggle('active');
+      answer.classList.toggle('active');
+    }
+
+    function toggleChat(force) {
+      try {
+        const chatBox = document.getElementById('chatBox');
+        if (!chatBox) { console.warn('toggleChat: chatBox not found'); return; }
+        const isActive = chatBox.classList.contains('active');
+        const chatButton = document.querySelector('.chat-button');
+        if (typeof force === 'boolean') {
+          if (force && !isActive) {
+            chatBox.classList.add('active');
+            if (chatButton) chatButton.style.display = 'none';
+          }
+          if (!force && isActive) {
+            chatBox.classList.remove('active');
+            if (chatButton) chatButton.style.display = 'flex';
+          }
+        } else {
+          chatBox.classList.toggle('active');
+          if (chatButton) chatButton.style.display = chatBox.classList.contains('active') ? 'none' : 'flex';
+        }
+        // small log to help debug if the button seems unresponsive
+        console.log('toggleChat ->', chatBox.classList.contains('active') ? 'opened' : 'closed');
+      } catch (err) { console.warn('toggleChat error', err); }
+    }
+
+    // Attach reliable event listeners in case inline onclicks fail
+    try {
+      // use event delegation with closest() so clicks on inner elements still count
+      document.addEventListener('click', function (ev) {
+        const target = ev.target;
+        if (!target) return;
+        const btn = target.closest && target.closest('.chat-button');
+        if (btn) {
+          ev.preventDefault();
+          toggleChat();
+          return;
+        }
+        const close = target.closest && target.closest('#chatCloseBtn');
+        if (close) {
+          ev.preventDefault();
+          toggleChat(false);
+          return;
+        }
+      });
+    } catch (e) { console.warn('attach chat handlers', e); }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      const messagesContainer = document.getElementById('chatMessages');
+      
+      // Add user message
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.textContent = message;
+      messagesContainer.appendChild(userMsg);
+      
+      // persist user message to support storage
+        try {
+          const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+          const convoId = currentUser ? currentUser.email : 'guest';
+          addSupportMessageBroadcast({
+            id: 'MSG' + Date.now(),
+            conversationId: convoId,
+            email: currentUser ? currentUser.email : null,
+            sender: 'user',
+            text: message,
+            timestamp: Date.now(),
+            read: false
+          });
+        } catch (e) { console.warn('persist support msg', e); }
+
+      input.value = '';
+      
+      // Simulate bot response
+      setTimeout(() => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'message bot';
+        botMsg.textContent = getBotResponse(message.toLowerCase());
+        messagesContainer.appendChild(botMsg);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        // persist bot response so admin can see it
+        try {
+          const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+          const convoId = currentUser ? currentUser.email : 'guest';
+          addSupportMessageBroadcast({
+            id: 'MSG' + (Date.now()+1),
+            conversationId: convoId,
+            email: currentUser ? currentUser.email : null,
+            sender: 'admin',
+            text: getBotResponse(message.toLowerCase()),
+            timestamp: Date.now()+1,
+            read: false
+          });
+        } catch (e) { console.warn('persist bot msg', e); }
+      }, 1000);
+      
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Load chat history on page load
+    (function loadChatHistory(){
+      try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        const convoId = currentUser ? currentUser.email : 'guest';
+        const msgs = getConversation(convoId) || [];
+        const messagesContainer = document.getElementById('chatMessages');
+        messagesContainer.innerHTML = '';
+        if (msgs.length === 0) {
+          messagesContainer.innerHTML = '<div class="message bot">Hello! 👋 Welcome to Jammynana Rentals! How can I help you today?</div>';
+        } else {
+          msgs.forEach(m => {
+            const el = document.createElement('div');
+            el.className = 'message ' + (m.sender === 'admin' ? 'bot' : 'user');
+            el.textContent = m.text;
+            messagesContainer.appendChild(el);
+          });
+        }
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      } catch (e) { console.warn('load chat history', e); }
+    })();
+
+    // Listen for incoming admin replies and append them to chat
+    window.addEventListener('storage', (e) => {
+      if (e.key !== 'supportMessages') return;
+      try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        const convoId = currentUser ? currentUser.email : 'guest';
+        const msgs = getConversation(convoId) || [];
+        const messagesContainer = document.getElementById('chatMessages');
+        const newMsgs = msgs.filter(m => m.sender === 'admin' && !m.read);
+        newMsgs.forEach(m => {
+          const el = document.createElement('div');
+          el.className = 'message bot';
+          el.textContent = m.text;
+          messagesContainer.appendChild(el);
+        });
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      } catch (err) { console.warn('chat storage update', err); }
+    });
+
+    // BroadcastChannel listener for faster real-time updates
+    try {
+      if (supportChannel) {
+        supportChannel.onmessage = function(ev) {
+          if (ev.data && ev.data.type === 'new-message') {
+            const m = ev.data.message;
+            const currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+            const convoId = currentUser ? currentUser.email : 'guest';
+            if (m.conversationId === convoId && m.sender === 'admin') {
+              const messagesContainer = document.getElementById('chatMessages');
+              const el = document.createElement('div');
+              el.className = 'message bot';
+              el.textContent = m.text;
+              messagesContainer.appendChild(el);
+              messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+          }
+        };
+      }
+    } catch (e) { console.warn('supportChannel about', e); }
+
+    function getBotResponse(message) {
+      if (message.includes('price') || message.includes('cost')) {
+        return 'Our rental prices range from ₱500 to ₱3,500 per day depending on the equipment. Check out our Products page for details!';
+      } else if (message.includes('book') || message.includes('reserve')) {
+        return 'To make a booking, visit our Products page, select your equipment, and follow the reservation process. Need help?';
+      } else if (message.includes('payment')) {
+        return 'We accept GCash, PayMaya, credit/debit cards, bank transfers, and cash on delivery. Which method works best for you?';
+      } else if (message.includes('delivery')) {
+        return 'Yes, we offer delivery, setup, and pickup services within Negros Oriental. Contact us for specific location rates!';
+      } else if (message.includes('cancel')) {
+        return 'You can cancel or modify your booking up to 48 hours before your rental date from your profile dashboard.';
+      } else if (message.includes('promo') || message.includes('discount')) {
+        return 'Use code FIRST10 for 10% off, WEEKEND20 for 20% off weekends, or VIP50 for 50% off! Apply at checkout.';
+      } else {
+        return 'Thank you for your message! For immediate assistance, please call us at 0993 896 1551 or email info@jammynana.com';
+      }
+    }
+  </script>
+</body>
+</html>

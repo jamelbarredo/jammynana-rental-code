@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservation - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Rentals</a>
+        <a href="about.html">About Us</a>
+      </div>
+      <a href="profile.html" id="profileLink" class="profile-link">
+        <img src="profile.png" alt="Profile" class="profile-icon">
+        <span class="profile-name"></span>
+      </a>
+      <a href="#" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</a>
+      <a href="login.html" id="loginBtn">Login</a>
+    </nav>
+  </header>
+
+  <div class="login-container" style="max-width: 600px;">
+    <h2>Reserve a Product</h2>
+    
+    <div class="calendar-container">
+      <h3>Check Availability</h3>
+      <div class="availability-legend">
+        <span><div class="legend-box available-box"></div> Available</span>
+        <span><div class="legend-box booked-box"></div> Booked</span>
+        <span><div class="legend-box selected-box"></div> Selected</span>
+      </div>
+      <div id="calendarDisplay"></div>
+    </div>
+
+    <form onsubmit="reserveProduct(event)">
+      <input type="text" id="fullName" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="tel" id="phone" placeholder="Phone Number" required>
+      <input type="date" id="rentalDate" placeholder="Rental Date" required>
+      <input type="number" id="numDays" placeholder="Number of Days" min="1" required>
+      
+      <select id="productSelect" required onchange="updateProductCalendar()">
+        <option value="">Select Product</option>
+        
+        <optgroup label="💡 Lighting Equipment">
+          <option value="moving-head-laser">10W RGB Moving Head Laser - ₱3,500/day</option>
+          <option value="led-blinder">4 Eyes LED Blinder Light - ₱2,500/day</option>
+          <option value="par-can-lights">Professional Par Can Lights - ₱1,800/day</option>
+          <option value="cob-par-light">COB Par Warm Wash Light - ₱2,200/day</option>
+        </optgroup>
+        
+        <optgroup label="🎧 DJ Equipment">
+          <option value="pioneer-flx6">Pioneer DJ FLX6 Controller - ₱4,500/day</option>
+          <option value="behringer-x32">Behringer X32 Digital Mixer - ₱6,500/day</option>
+          <option value="dj-booth-package">Complete DJ Booth Package - ₱8,500/day</option>
+          <option value="dj-controller">Professional DJ Controller - ₱2,800/day</option>
+        </optgroup>
+        
+        <optgroup label="🔊 Audio Equipment">
+          <option value="line-array-speakers">Dual 10" Line Array Speakers - ₱5,500/day</option>
+          <option value="high-power-speakers">High Power PA Speakers - ₱3,500/day</option>
+          <option value="wireless-mic-8ch">8-Channel Wireless Mic System - ₱3,200/day</option>
+          <option value="mini-mic-set">Mini Wireless Mic Set - ₱800/day</option>
+        </optgroup>
+        
+        <optgroup label="💨 Special Effects">
+          <option value="fog-machine-1500w">1500W DMX Fog Machine - ₱2,800/day</option>
+        </optgroup>
+        
+        <optgroup label="🎵 Accessories">
+          <option value="dj-headphones">Professional DJ Headphones - ₱500/day</option>
+          <option value="stage-backdrop">Rock Band Stage Backdrop - ₱1,200/day</option>
+        </optgroup>
+      </select>
+
+      <input type="text" id="promoCode" placeholder="Promo Code (Optional)">
+      
+      <!-- Bulk Discount Info Banner -->
+      <div style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #334155; border-radius: 8px; padding: 1em; margin: 1em 0; color: #cbd5e1; font-size: 0.9em; text-align: center;">
+        <span style="color: #10b981; font-weight: bold;">💰 Save with bulk bookings:</span> 5+ days = 5% off | 10+ days = 10% off | 20+ days = 15% off
+      </div>
+      
+      <div id="priceDisplay" style="text-align: center; margin: 1em 0; font-size: 1.2em; color: #f69;">
+        Total: ₱0
+      </div>
+
+      <button type="submit">Proceed to Payment</button>
+    </form>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+
+  <script src="ymss.js"></script>
+  <script>
+    // Pre-select product if coming from product page and always ensure calendar is generated on load
+    window.onload = function() {
+      try {
+        const productSelect = document.getElementById('productSelect');
+        const selectedProduct = localStorage.getItem('selectedProduct');
+
+        if (selectedProduct && productSelect) {
+          productSelect.value = selectedProduct;
+          localStorage.removeItem('selectedProduct');
+        }
+
+        // If a product is selected, generate its calendar. Otherwise pick the first real product option.
+        if (productSelect) {
+          if (!productSelect.value) {
+            // find first option with a non-empty value (skip placeholder)
+            const firstOption = Array.from(productSelect.options).find(o => o.value && o.value.trim().length > 0);
+            if (firstOption) productSelect.value = firstOption.value;
+          }
+          // generate calendar for the selected product (if any)
+          if (productSelect.value) updateProductCalendar();
+
+          // Attach change handler to regenerate the calendar when product changes
+          productSelect.addEventListener('change', function() { updateProductCalendar(); calculateTotal(); });
+        }
+
+        // Calculate price on input change (defensive)
+        const numDaysEl = document.getElementById('numDays');
+        const promoEl = document.getElementById('promoCode');
+        if (numDaysEl) numDaysEl.addEventListener('input', calculateTotal);
+        if (promoEl) promoEl.addEventListener('input', calculateTotal);
+      } catch (e) {
+        console.warn('reservation onload error', e);
+      }
+    };
+
+    function updateProductCalendar() {
+      const productId = document.getElementById('productSelect').value;
+      if (productId) {
+        generateCalendar(productId);
+      }
+    }
+
+    function calculateTotal() {
+      const productId = document.getElementById('productSelect').value;
+      const numDays = parseInt(document.getElementById('numDays').value) || 0;
+      const promoCode = document.getElementById('promoCode').value.trim().toUpperCase();
+      
+      if (!productId || numDays === 0) {
+        document.getElementById('priceDisplay').innerHTML = 'Total: ₱0';
+        return;
+      }
+
+      const prices = {
+        // Lighting Equipment
+        'moving-head-laser': 3500,
+        'led-blinder': 2500,
+        'par-can-lights': 1800,
+        'cob-par-light': 2200,
+        
+        // DJ Equipment
+        'pioneer-flx6': 4500,
+        'behringer-x32': 6500,
+        'dj-booth-package': 8500,
+        'dj-controller': 2800,
+        
+        // Audio Equipment
+        'line-array-speakers': 5500,
+        'high-power-speakers': 3500,
+        'wireless-mic-8ch': 3200,
+        'mini-mic-set': 800,
+        
+        // Special Effects
+        'fog-machine-1500w': 2800,
+        
+        // Accessories
+        'dj-headphones': 500,
+        'stage-backdrop': 1200
+      };
+
+      let total = prices[productId] * numDays;
+      let discount = 0;
+
+      // Apply promo codes
+      if (promoCode === 'FIRST10') {
+        discount = total * 0.10;
+      } else if (promoCode === 'WEEKEND20') {
+        discount = total * 0.20;
+      } else if (promoCode === 'VIP50') {
+        discount = total * 0.50;
+      }
+
+      total -= discount;
+
+      let displayText = `<strong>Subtotal:</strong> ₱${(total + discount).toLocaleString()}<br>`;
+      if (discount > 0) {
+        displayText += `<strong style="color: #0f0;">Discount:</strong> -₱${discount.toLocaleString()}<br>`;
+      }
+      displayText += `<strong>Total:</strong> ₱${total.toLocaleString()}`;
+      
+      document.getElementById('priceDisplay').innerHTML = displayText;
+    }
+  </script>
+</body>
+</html>

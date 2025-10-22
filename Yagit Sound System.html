@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jammynana Rentals - Sound System Rental</title>
+  <link rel="stylesheet" href="ymss.css" />
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Rentals</a>
+      <a href="about.html">About Us</a>
+      <a href="profile.html" id="profileLink">Profile</a>
+      <a href="#" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</a>
+      <a href="login.html" id="loginBtn">Login</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h2>Sound System Rentals for Every Occasion</h2>
+      <p>Affordable. Powerful. Local.</p>
+      <a href="products.html" class="btn">Browse Products</a>
+    </section>
+  </main>
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+  <script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+<main>
+  <div class="product">
+    <img src="product1.jpg" alt="Mini Mic Set">
+    <h3>Mini Mic Set</h3>
+    <p>₱500 per day</p>
+    <a href="reservation.html" class="btn" onclick="checkLogin()">Rent Now</a>
+  </div>
+
+  <div class="product">
+    <img src="product2.jpg" alt="DJ Booth Package">
+    <h3>DJ Booth Package</h3>
+    <p>₱3,500 per day</p>
+    <a href="reservation.html" class="btn" onclick="checkLogin()">Rent Now</a>
+  </div>
+
+  <div class="product">
+    <img src="product3.jpg" alt="High Power Speakers">
+    <h3>High Power Speakers</h3>
+    <p>₱2,000 per day</p>
+    <a href="reservation.html" class="btn" onclick="checkLogin()">Rent Now</a>
+  </div>
+
+  <div class="product">
+    <img src="product4.jpg" alt="DJ Controller">
+    <h3>DJ Controller</h3>
+    <p>₱2,800 per day</p>
+    <a href="reservation.html" class="btn" onclick="checkLogin()">Rent Now</a>
+  </div>
+</main>
+<script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservation - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Reserve a Product</h2>
+    <form>
+      <input type="text" placeholder="Full Name" required>
+      <input type="date" placeholder="Rental Date" required>
+      <input type="number" placeholder="Number of Days" required>
+      <select required>
+        <option value="">Select Product</option>
+        <option value="party">Party Speaker Set - ₱2,000/day</option>
+        <option value="band">Full Band Setup - ₱5,000/day</option>
+        <option value="mic">Microphone Set - ₱500/day</option>
+      </select>
+      <button type="submit">Confirm Booking</button>
+    </form>
+  </div>
+<script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+<div class="user-box">
+  <h2>Welcome, <span id="displayUser">User</span></h2>
+  <div class="button-group">
+    <button class="btn">Booking History</button>
+    <button class="btn">Payment History</button>
+  </div>
+</div>
+<script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking History</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+<div class="login-container">
+  <h2>Your Bookings</h2>
+</div>
+<script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment History</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Your Payments</h2>
+  </div>
+<script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login to Jammynana Rentals</h2>
+    <form onsubmit="loginUser(event)">
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+<script src="ymss.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>About Jammynana Rentals</h2>
+    <p>We are a local crew from Negros Oriental offering affordable and reliable sound system rentals. Bringing the party since 2019!</p>
+  </div>
+<script src="ymss.js"></script>
+</body>
+</html>

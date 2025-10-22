@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Profile - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+  <style>
+    .dashboard { max-width: 1000px; margin: 2em auto; padding: 2em; }
+    .dashboard-header { background: linear-gradient(135deg, #1e1e1e, #111); padding: 2em; border-radius: 15px; margin-bottom: 2em; box-shadow: 0 0 15px rgba(255,105,180,0.2); }
+    .profile-header { display: flex; align-items: center; gap: 2em; }
+    .profile-image-container { position: relative; width: 150px; height: 150px; }
+    .profile-image { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-blue); }
+    .profile-image-overlay { 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      border-radius: 50%; 
+      background: rgba(0,0,0,0.6); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      opacity: 0; 
+      transition: opacity 0.3s;
+      cursor: pointer;
+    }
+    .profile-image-container:hover .profile-image-overlay { opacity: 1; }
+    .upload-label { 
+      color: white; 
+      text-align: center; 
+      cursor: pointer; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5em;
+    }
+    .upload-icon { font-size: 2em; }
+    .upload-text { font-size: 0.9em; }
+    .profile-info { flex: 1; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1.5em; margin-top: 2em; }
+    .stat-card { background:#222; padding:1.5em; border-radius:10px; text-align:center; border:1px solid #444; }
+    .stat-number { font-size:2.5em; color:#f69; font-weight:bold; }
+    .tabs { display:flex; gap:1em; margin-bottom:1.5em; }
+    .tab { padding:0.8em 1.5em; background:#222; border:1px solid #444; border-radius:8px; cursor:pointer; }
+    .tab.active { background:#f69; border-color:#f69; box-shadow:0 0 10px #f69; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .booking-card { background:linear-gradient(135deg,#1e1e1e,#111); padding:1.5em; border-radius:10px; margin-bottom:1em; border:1px solid #444; }
+    .status-badge { display:inline-block; padding:0.3em 0.8em; border-radius:15px; font-weight:bold; }
+    .status-pending { background:#ff0; color:#000; }
+    .status-confirmed { background:#0f0; color:#000; }
+    .status-completed { background:#00f; color:#fff; }
+    .status-cancelled { background:#f00; color:#fff; }
+    .profile-input { width:100%; padding:0.6em; margin-top:0.4em; background:#0f1114; border:1px solid #333; color:#fff; border-radius:6px; }
+    .btn { background: linear-gradient(90deg,#2f6bf4,#5b7bff); color:#fff; border:none; padding:0.7em 1em; border-radius:8px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Rentals</a>
+        <a href="about.html">About Us</a>
+      </div>
+      <a href="profile.html" id="profileLink" class="profile-link">
+        <img src="profile.png" alt="Profile" class="profile-icon">
+        <span class="profile-name"></span>
+      </a>
+      <a href="#" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</a>
+      <a href="login.html" id="loginBtn">Login</a>
+    </nav>
+  </header>
+
+  <main class="dashboard">
+    <div class="dashboard-header">
+      <div class="profile-header">
+        <div class="profile-image-container">
+          <img src="profile.png" alt="Profile" id="profileImagePreview" class="profile-image">
+          <div class="profile-image-overlay">
+            <label for="profileImageUpload" class="upload-label">
+              <span class="upload-icon">📷</span>
+              <span class="upload-text">Change Photo</span>
+            </label>
+            <input type="file" id="profileImageUpload" accept="image/*" style="display: none;">
+          </div>
+        </div>
+        <div class="profile-info">
+          <h2>Welcome back, <span id="displayUser" style="color:#f69;">User</span>!</h2>
+          <p style="color:#ddd; margin-top:0.5em;">Manage your bookings and account settings</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number" id="totalBookings">0</div><div class="stat-label">Total Bookings</div></div>
+        <div class="stat-card"><div class="stat-number" id="activeBookings">0</div><div class="stat-label">Active Bookings</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalSpent">₱0</div><div class="stat-label">Total Spent</div></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="bookings">📅 My Bookings</div>
+      <div class="tab" data-tab="payments">💳 Payment History</div>
+      <div class="tab" data-tab="account">⚙️ Account Settings</div>
+    </div>
+
+    <section id="bookingsTab" class="tab-content active">
+      <h3 style="color:#f69; margin-bottom:1em;">My Bookings</h3>
+      <div id="bookingsList"></div>
+    </section>
+
+    <section id="paymentsTab" class="tab-content">
+      <h3 style="color:#f69; margin-bottom:1em;">Payment History</h3>
+      <div id="paymentsList"></div>
+    </section>
+
+    <section id="accountTab" class="tab-content">
+      <h3 style="color:#f69; margin-bottom:1em;">Account Settings</h3>
+      <div class="booking-card">
+        <div id="userInfo"></div>
+        <div style="margin-top:1em; display:flex; gap:0.6em;">
+          <button class="btn" onclick="editProfile()">Edit Profile</button>
+          <button class="btn" onclick="changePassword()">Change Password</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="text-align:center; margin:2em 0;">
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+
+  <script src="ymss.js"></script>
+  <script>
+    (function(){
+      function requireLoginOrRedirect(){
+        const loggedIn = localStorage.getItem('loggedIn');
+        if (!loggedIn) { window.location.href = 'login.html'; return false; }
+        return true;
+      }
+
+      function switchTab(tabName){
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+        const tabEl = document.querySelector('.tab[data-tab="'+tabName+'"]'); if(tabEl) tabEl.classList.add('active');
+        const content = document.getElementById(tabName + 'Tab'); if(content) content.classList.add('active');
+      }
+
+      document.addEventListener('click', function(e){
+        const t = e.target.closest && e.target.closest('.tab'); if(t) { switchTab(t.getAttribute('data-tab')); }
+      });
+
+      function getStatusClass(status){
+        if(!status) return 'status-pending';
+        if(status.includes('Pending')) return 'status-pending';
+        if(status.includes('Confirmed') || status.includes('Awaiting')) return 'status-confirmed';
+        if(status.includes('Completed')) return 'status-completed';
+        if(status.includes('Cancelled')) return 'status-cancelled';
+        return 'status-pending';
+      }
+
+      window.loadDashboard = function(){
+        if (!requireLoginOrRedirect()) return;
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')|| '{}');
+        const username = localStorage.getItem('username');
+        const display = document.getElementById('displayUser'); if(display) display.textContent = currentUser.fullName || username || 'User';
+
+        const allReservations = JSON.parse(localStorage.getItem('reservations')) || [];
+        const reservations = allReservations.filter(r => (r.email||'').toString().toLowerCase() === (currentUser.email||'').toString().toLowerCase());
+        const allPayments = JSON.parse(localStorage.getItem('payments')) || [];
+        const payments = allPayments.filter(p => (p.customerEmail||p.customer||'').toString().toLowerCase() === (currentUser.email||'').toString().toLowerCase() || (p.reservationId && reservations.find(r=>r.id===p.reservationId)));
+
+        const totalBookingsEl = document.getElementById('totalBookings'); if(totalBookingsEl) totalBookingsEl.textContent = reservations.length;
+        const activeBookingsEl = document.getElementById('activeBookings'); if(activeBookingsEl) activeBookingsEl.textContent = reservations.filter(r=>r.status!=='Completed' && r.status!=='Cancelled').length;
+        const totalSpentEl = document.getElementById('totalSpent'); if(totalSpentEl) totalSpentEl.textContent = '₱' + payments.reduce((s,p)=>s+(p.amount||0),0).toLocaleString();
+
+        renderBookings(reservations);
+        renderPayments(payments);
+        renderUserInfo(currentUser);
+      };
+
+      function renderBookings(reservations){
+        const el = document.getElementById('bookingsList'); if(!el) return;
+        if(!reservations || reservations.length===0){ el.innerHTML = '<p style="text-align:center;color:#999;">No bookings yet. <a href="products.html" style="color:#f69;">Start browsing!</a></p>'; return; }
+        el.innerHTML = reservations.slice().reverse().map(b=>{
+          const canCancel = b.status && (b.status.includes('Pending')||b.status.includes('Confirmed'));
+          const cancelBtn = canCancel ? `<button class="btn" onclick="cancelBooking('${b.id}')">Cancel Booking</button>` : '';
+          return `
+            <div class="booking-card">
+              <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1em;">
+                <div><h4 style="color:#f69;margin-bottom:0.5em;">${b.productName||''}</h4><p style="font-size:0.9em;color:#999;">ID: ${b.id||''}</p></div>
+                <span class="status-badge ${getStatusClass(b.status)}">${b.status||''}</span>
+              </div>
+              <p><strong>Date:</strong> ${b.rentalDate ? new Date(b.rentalDate).toLocaleDateString() : 'N/A'}</p>
+              <p><strong>Duration:</strong> ${b.numDays||''} day(s)</p>
+              <p><strong>Amount:</strong> ₱${b.price?b.price.toLocaleString():'0'}</p>
+              <p><strong>Booked on:</strong> ${b.bookingDate? new Date(b.bookingDate).toLocaleString() : 'N/A'}</p>
+              ${cancelBtn}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPayments(payments){
+        const el = document.getElementById('paymentsList'); if(!el) return;
+        if(!payments || payments.length===0){ el.innerHTML = '<p style="text-align:center;color:#999;">No payment history.</p>'; return; }
+        el.innerHTML = payments.slice().reverse().map(p=>{
+          const statusClass = p.status && p.status.includes('Verified') ? 'status-confirmed' : p.status && p.status.includes('Pending') ? 'status-pending' : 'status-pending';
+          return `
+            <div class="booking-card">
+              <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1em;">
+                <div><h4 style="color:#f69;margin-bottom:0.5em;">Payment #${p.id||''}</h4><p style="font-size:0.9em;color:#999;">Booking: ${p.reservationId||''}</p></div>
+                <span class="status-badge ${statusClass}">${p.status||'Unknown'}</span>
+              </div>
+              <p><strong>Amount:</strong> ₱${p.amount ? p.amount.toLocaleString() : '0'}</p>
+              <p><strong>Method:</strong> ${p.method ? p.method.toUpperCase() : 'N/A'}</p>
+              <p><strong>Date:</strong> ${p.paymentDate ? new Date(p.paymentDate).toLocaleDateString() : 'N/A'}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderUserInfo(user){
+        const el = document.getElementById('userInfo'); if(!el) return;
+        el.innerHTML = `
+          <p><strong>Full Name:</strong> ${user.fullName||'N/A'}</p>
+          <p><strong>Username:</strong> ${user.username||'N/A'}</p>
+          <p><strong>Email:</strong> ${user.email||'N/A'}</p>
+          <p><strong>Phone:</strong> ${user.phone||'N/A'}</p>
+          <p><strong>Member Since:</strong> ${user.registeredDate? new Date(user.registeredDate).toLocaleDateString() : 'N/A'}</p>
+        `;
+      }
+
+      window.cancelBooking = function(bookingId){ if(!confirm('Are you sure you want to cancel this booking?')) return; let reservations = JSON.parse(localStorage.getItem('reservations'))||[]; const idx = reservations.findIndex(r=>r.id===bookingId); if(idx>-1){ reservations[idx].status='Cancelled'; localStorage.setItem('reservations',JSON.stringify(reservations)); alert('Booking cancelled.'); loadDashboard(); }};
+
+      window.editProfile = function(){
+        const user = JSON.parse(localStorage.getItem('currentUser')|| '{}');
+        const el = document.getElementById('userInfo'); if(!el) return;
+        el.innerHTML = `
+          <label>Full Name</label>
+          <input id="editFullName" class="profile-input" type="text" value="${user.fullName||''}" />
+          <label>Username</label>
+          <input id="editUsername" class="profile-input" type="text" value="${user.username||''}" readonly />
+          <label>Email</label>
+          <input id="editEmail" class="profile-input" type="email" value="${user.email||''}" readonly />
+          <label>Phone</label>
+          <input id="editPhone" class="profile-input" type="tel" value="${user.phone||''}" />
+          <label>New Password (leave blank to keep current)</label>
+          <input id="editPassword" class="profile-input" type="password" placeholder="New password" />
+          <div style="margin-top:0.8em; display:flex; gap:0.6em;">
+            <button class="btn" id="saveProfileBtn">Save</button>
+            <button class="btn" id="cancelEditBtn">Cancel</button>
+          </div>
+        `;
+        const saveBtn = document.getElementById('saveProfileBtn'); if(saveBtn) saveBtn.addEventListener('click', saveProfile);
+        const cancelBtn = document.getElementById('cancelEditBtn'); if(cancelBtn) cancelBtn.addEventListener('click', loadDashboard);
+      };
+
+      function saveProfile(){
+        const fullNameEl = document.getElementById('editFullName'); if(!fullNameEl) return;
+        const fullName = fullNameEl.value.trim();
+        const username = document.getElementById('editUsername').value.trim();
+        const email = document.getElementById('editEmail').value.trim();
+        const phone = document.getElementById('editPhone').value.trim();
+        const newPassword = document.getElementById('editPassword').value;
+
+        const users = JSON.parse(localStorage.getItem('users'))||[];
+        const userIndex = users.findIndex(u=> (u.username||'').toString()===username || (u.email||'').toString().toLowerCase()===email.toLowerCase());
+        if(userIndex===-1){ alert('User record not found.'); return; }
+        if(fullName) users[userIndex].fullName = fullName;
+        if(phone) users[userIndex].phone = phone;
+        if(newPassword && newPassword.length>=6) users[userIndex].password = newPassword;
+        else if(newPassword && newPassword.length>0){ alert('Password must be at least 6 characters.'); return; }
+        localStorage.setItem('users', JSON.stringify(users));
+        const updatedUser = users[userIndex]; localStorage.setItem('currentUser', JSON.stringify(updatedUser)); localStorage.setItem('username', updatedUser.username);
+        alert('Profile updated successfully.'); loadDashboard();
+      }
+
+      // Provide a full change password flow accessible globally
+      window.changePassword = function() {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+        if (!currentUser || !currentUser.username) {
+          alert('No user is currently logged in.');
+          return;
+        }
+
+        // Build modal
+        const modal = document.createElement('div');
+        modal.id = 'changePasswordModal';
+        Object.assign(modal.style, {
+          position: 'fixed', top: '0', left: '0', right: '0', bottom: '0',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'rgba(0,0,0,0.6)', zIndex: 1200
+        });
+
+        modal.innerHTML = `
+          <div style="background:#111;border:1px solid #333;padding:1.25em;border-radius:10px;min-width:320px;color:#fff;">
+            <h3 style="margin-top:0;color:#f69">Change Password</h3>
+            <div style="margin-bottom:0.5em;"><label style="display:block;font-size:0.9em;margin-bottom:0.25em;">Current Password</label><input id="cp-old" type="password" style="width:100%;padding:0.6em;border-radius:6px;background:#0f1114;border:1px solid #333;color:#fff;" /></div>
+            <div style="margin-bottom:0.5em;"><label style="display:block;font-size:0.9em;margin-bottom:0.25em;">New Password</label><input id="cp-new" type="password" style="width:100%;padding:0.6em;border-radius:6px;background:#0f1114;border:1px solid #333;color:#fff;" /></div>
+            <div style="margin-bottom:0.75em;"><label style="display:block;font-size:0.9em;margin-bottom:0.25em;">Confirm New Password</label><input id="cp-confirm" type="password" style="width:100%;padding:0.6em;border-radius:6px;background:#0f1114;border:1px solid #333;color:#fff;" /></div>
+            <div style="display:flex;gap:0.5em;justify-content:flex-end;margin-top:0.5em;">
+              <button id="cp-cancel" class="btn" style="background:#555;">Cancel</button>
+              <button id="cp-save" class="btn">Save</button>
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const cleanup = () => { try { modal.remove(); } catch (e) {} };
+
+        document.getElementById('cp-cancel').addEventListener('click', function (e) { e.preventDefault(); cleanup(); });
+
+        document.getElementById('cp-save').addEventListener('click', function (e) {
+          e.preventDefault();
+          const oldPass = (document.getElementById('cp-old') && document.getElementById('cp-old').value) || '';
+          const newPass = (document.getElementById('cp-new') && document.getElementById('cp-new').value) || '';
+          const confirmPass = (document.getElementById('cp-confirm') && document.getElementById('cp-confirm').value) || '';
+
+          if (!oldPass || !newPass || !confirmPass) { alert('Please fill in all fields.'); return; }
+          if (oldPass !== (currentUser.password || '')) { alert('Current password is incorrect.'); return; }
+          if (newPass.length < 6) { alert('New password must be at least 6 characters long.'); return; }
+          if (newPass !== confirmPass) { alert('New password and confirmation do not match.'); return; }
+
+          // Update users list and currentUser in localStorage
+          try {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const idx = users.findIndex(u => (u.username||'') === (currentUser.username||'') || (u.email||'').toString().toLowerCase() === (currentUser.email||'').toString().toLowerCase());
+            if (idx === -1) {
+              alert('User record not found.'); cleanup(); return;
+            }
+            users[idx].password = newPass;
+            localStorage.setItem('users', JSON.stringify(users));
+
+            currentUser.password = newPass;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+            alert('Password changed successfully.');
+            cleanup();
+          } catch (err) {
+            console.error('changePassword error', err);
+            alert('An error occurred while updating your password. Please try again.');
+            cleanup();
+          }
+        });
+      };
+
+      if(document.readyState==='complete' || document.readyState==='interactive') loadDashboard(); else document.addEventListener('DOMContentLoaded', loadDashboard);
+    })();
+  </script>
+</body>
+</html>
+      </script>
+    </body>
+    </html>
+      }

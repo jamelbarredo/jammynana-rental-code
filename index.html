@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jammynana Rentals - Sound System Rental</title>
+  <link rel="stylesheet" href="ymss.css" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Rentals</a>
+        <a href="about.html">About Us</a>
+      </div>
+      <a href="profile.html" id="profileLink" class="profile-link">
+        <img src="profile.png" alt="Profile" class="profile-icon">
+        <span class="profile-name"></span>
+      </a>
+      <a href="#" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</a>
+      <a href="login.html" id="loginBtn">Login</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h2>Sound System Rentals for Every Occasion</h2>
+      <p>Affordable. Powerful. Local.</p>
+      <a href="products.html" class="btn">Browse Products</a>
+    </section>
+
+    <!-- Trust Signals Section -->
+    <section style="max-width: 1200px; margin: 3em auto; padding: 2em;">
+      <h2 style="text-align: center; margin-bottom: 2em; color: #f69; font-size: 1.8em;">✨ Trusted by Hundreds of Customers</h2>
+      
+      <!-- Stats Cards -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5em; margin-bottom: 3em;">
+        <div style="background: linear-gradient(135deg, #1e293b, #0f172a); padding: 2em; border-radius: 12px; text-align: center; border: 1px solid #334155;">
+          <div style="font-size: 2.5em; color: #f69; font-weight: bold;" id="statsBookings">500+</div>
+          <div style="color: #cbd5e1; margin-top: 0.5em;">Verified Bookings</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #1e293b, #0f172a); padding: 2em; border-radius: 12px; text-align: center; border: 1px solid #334155;">
+          <div style="font-size: 2.5em; color: #f69; font-weight: bold;" id="statsReviews">4.8★</div>
+          <div style="color: #cbd5e1; margin-top: 0.5em;">Average Rating</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #1e293b, #0f172a); padding: 2em; border-radius: 12px; text-align: center; border: 1px solid #334155;">
+          <div style="font-size: 2.5em; color: #f69; font-weight: bold;" id="statsCustomers">350+</div>
+          <div style="color: #cbd5e1; margin-top: 0.5em;">Happy Customers</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #1e293b, #0f172a); padding: 2em; border-radius: 12px; text-align: center; border: 1px solid #334155;">
+          <div style="font-size: 2.5em; color: #f69; font-weight: bold;" id="statsExperience">8+ Years</div>
+          <div style="color: #cbd5e1; margin-top: 0.5em;">Industry Experience</div>
+        </div>
+      </div>
+
+      <!-- Top Reviews -->
+      <h3 style="text-align: center; color: #f69; margin-bottom: 2em; font-size: 1.4em;">⭐ Top Customer Reviews</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em;" id="topReviewsContainer">
+        <!-- Reviews will be loaded here by JavaScript -->
+        <div style="background: #222; padding: 1.5em; border-radius: 10px; text-align: center; color: #999;">
+          <p>Loading reviews...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+  <script src="ymss.js"></script>
+  <script>
+    // Load and display homepage trust signals after page loads
+    function loadHomepageTrustSignals() {
+      try {
+        // Load reviews from localStorage
+        const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+        const reservations = JSON.parse(localStorage.getItem('reservations')) || [];
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        
+        // Calculate average rating
+        let avgRating = 4.8; // default
+        if (reviews.length > 0) {
+          avgRating = (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
+        }
+        
+        // Update stats
+        const bookingsCount = Math.max(500, reservations.length); // at least 500 (or actual)
+        const customersCount = Math.max(350, users.filter(u => u.email !== 'jamelbarredo@gmail.com').length); // exclude admin
+        
+        const statsBookingsEl = document.getElementById('statsBookings');
+        const statsReviewsEl = document.getElementById('statsReviews');
+        const statsCustomersEl = document.getElementById('statsCustomers');
+        
+        if (statsBookingsEl) statsBookingsEl.textContent = bookingsCount + '+';
+        if (statsReviewsEl) statsReviewsEl.textContent = avgRating + '★';
+        if (statsCustomersEl) statsCustomersEl.textContent = customersCount + '+';
+        
+        // Display top 3 reviews sorted by rating (highest first), then by recency
+        const topReviews = reviews
+          .sort((a, b) => (b.rating - a.rating) || (new Date(b.date).getTime() - new Date(a.date).getTime()))
+          .slice(0, 3);
+        
+        const container = document.getElementById('topReviewsContainer');
+        if (container) {
+          if (topReviews.length === 0) {
+            container.innerHTML = `
+              <div style="grid-column: 1 / -1; text-align: center; padding: 2em; color: #999;">
+                <p>No reviews yet. Be the first to review us!</p>
+              </div>
+            `;
+          } else {
+            container.innerHTML = topReviews.map(review => `
+              <div style="background: linear-gradient(135deg, #222, #1a1a1a); padding: 1.5em; border-radius: 10px; border: 1px solid #333;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1em;">
+                  <div>
+                    <div style="font-weight: 600; color: #f69; font-size: 1.1em;">${review.name}</div>
+                    <div style="color: #ffd700; font-size: 1em; margin-top: 0.3em;">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
+                  </div>
+                  <div style="color: #94a3b8; font-size: 0.85em;">${new Date(review.date).toLocaleDateString()}</div>
+                </div>
+                <p style="color: #cbd5e1; line-height: 1.6; margin: 0;">"${review.text}"</p>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (e) {
+        console.warn('Error loading trust signals', e);
+      }
+    }
+    
+    // Load trust signals when page loads
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadHomepageTrustSignals);
+    } else {
+      loadHomepageTrustSignals();
+    }
+  </script>
+</body>
+</html>

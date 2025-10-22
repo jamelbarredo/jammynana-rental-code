@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Rentals</a>
+      <a href="about.html">About Us</a>
+    </nav>
+  </header>
+
+  <div class="login-container">
+    <h2>Create Your Account</h2>
+    <form onsubmit="registerUser(event)">
+      <input type="text" id="regFullName" placeholder="Full Name" required>
+      <input type="email" id="regEmail" placeholder="Email Address" required>
+      <input type="tel" id="regPhone" placeholder="Phone Number" required>
+      <input type="text" id="regUsername" placeholder="Username" required minlength="4">
+      <input type="password" id="regPassword" placeholder="Password" required minlength="6">
+      <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+      <button type="submit">Register</button>
+    </form>
+    <p style="text-align: center; margin-top: 1em; color: #ddd;">
+      Already have an account? <a href="login.html" style="color: #f69;">Login here</a>
+    </p>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+  
+  <script src="ymss.js"></script>
+</body>
+</html>

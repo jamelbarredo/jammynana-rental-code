@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Jammynana Rentals</title>
+  <link rel="stylesheet" href="ymss.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    .admin-container {
+      max-width: 1200px;
+      margin: 2em auto;
+      padding: 2em;
+    }
+
+    .admin-header {
+      background: linear-gradient(135deg, #1e1e1e, #111);
+      padding: 2em;
+      border-radius: 15px;
+      margin-bottom: 2em;
+      box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5em;
+      margin-bottom: 2em;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, #f69, #ff80b0);
+      padding: 2em;
+      border-radius: 15px;
+      text-align: center;
+      color: #000;
+      font-weight: bold;
+    }
+
+    .stat-value {
+      font-size: 2.5em;
+      margin-bottom: 0.5em;
+    }
+
+    .admin-section {
+      background: #222;
+      padding: 2em;
+      border-radius: 15px;
+      margin-bottom: 2em;
+      border: 1px solid #444;
+    }
+
+    .admin-section h3 {
+      color: #f69;
+      margin-bottom: 1.5em;
+      border-bottom: 2px solid #f69;
+      padding-bottom: 0.5em;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1em;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 1em;
+      text-align: left;
+      border-bottom: 1px solid #444;
+    }
+
+    .data-table th {
+      background: #333;
+      color: #f69;
+      font-weight: bold;
+    }
+
+    .data-table tr:hover {
+      background: #333;
+    }
+
+    .action-btn {
+      padding: 0.5em 1em;
+      margin: 0 0.25em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: all 0.3s;
+    }
+
+    .btn-approve {
+      background: #0f0;
+      color: #000;
+    }
+
+    .btn-reject {
+      background: #f00;
+      color: #fff;
+    }
+
+    .btn-edit {
+      background: #ff0;
+      color: #000;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.05);
+      opacity: 0.8;
+    }
+
+    .chart-container {
+      background: #333;
+      padding: 1.5em;
+      border-radius: 10px;
+      margin-top: 1em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jammynana Rentals - Admin</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="admin.html">Dashboard <span id="adminUnreadBadge" class="nav-badge" style="display:none;">0</span></a>
+      <a href="#" onclick="logoutAdmin()">Logout</a>
+    </nav>
+  </header>
+
+  <div class="admin-container">
+    <div class="admin-header">
+      <h2 style="color: #f69;">Admin Dashboard</h2>
+      <p style="color: #ddd; margin-top: 0.5em;">Manage bookings, products, and view analytics</p>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-box">
+        <div class="stat-value" id="totalBookings">0</div>
+        <div>Total Bookings</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="pendingBookings">0</div>
+        <div>Pending Bookings</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="totalRevenue">₱0</div>
+        <div>Total Revenue</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="totalUsers">0</div>
+        <div>Registered Users</div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>📋 Recent Bookings</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Booking ID</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsTable">
+          <!-- Bookings will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-section">
+      <h3>💳 Pending Payments</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Payment ID</th>
+            <th>Booking ID</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="paymentsTable">
+          <!-- Payments will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-section">
+      <h3>👥 Registered Users</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Registered Date</th>
+            <th>Bookings</th>
+          </tr>
+        </thead>
+        <tbody id="usersTable">
+          <!-- Users will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="admin-section">
+      <h3>📊 Revenue Analytics</h3>
+      <div class="chart-container">
+        <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+        <div id="revenueStats" style="margin-top: 2em; text-align: center;">
+          <!-- Revenue stats will be displayed here -->
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>⭐ Recent Reviews</h3>
+      <div id="reviewsTable">
+        <!-- Reviews will be loaded here -->
+      </div>
+    </div>
+
+    <div class="admin-section" id="supportSection">
+      <h3>💬 Support Messages</h3>
+      <div style="display: grid; grid-template-columns: 320px 1fr; gap: 1em;">
+        <div style="background: #111; padding: 1em; border-radius: 8px;">
+          <h4 style="color: #f69; margin-top: 0;">Conversations</h4>
+          <div id="conversationsList" style="max-height: 400px; overflow: auto;"></div>
+        </div>
+        <div style="background: #111; padding: 1em; border-radius: 8px; display:flex; flex-direction: column;">
+          <h4 style="color: #f69; margin-top: 0;">Conversation</h4>
+          <div id="conversationThread" style="flex:1; overflow:auto; padding: 0.5em; border: 1px solid #333; border-radius: 6px; background:#222;"></div>
+          <div style="margin-top: 0.5em; display:flex; gap:0.5em;">
+            <input id="supportReplyInput" placeholder="Type reply..." style="flex:1; padding:0.6em; border-radius:6px; background:#111; border:1px solid #333; color:#fff;">
+            <button class="btn" id="sendSupportBtn">Send</button>
+            <button class="btn" id="resolveConvBtn" style="background:#0a0;">Resolve</button>
+            <button class="btn" id="deleteConvBtn" style="background:#a00;">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Jammynana Rentals. All rights reserved.</p>
+  </footer>
+
+  <script src="ymss.js"></script>
+  <script>
+    // Check admin access
+    const adminPassword = 'admin123'; // In production, use proper authentication
+    const isAdmin = localStorage.getItem('isAdmin');
+
+    if (!isAdmin) {
+      const password = prompt('Enter admin password:');
+      if (password !== adminPassword) {
+        alert('Access denied!');
+        window.location.href = 'index.html';
+      } else {
+        localStorage.setItem('isAdmin', 'true');
+      }
+    }
+
+    window.onload = function() {
+      loadAdminDashboard();
+    };
+
+    function loadAdminDashboard() {
+      const reservations = JSON.parse(localStorage.getItem('reservations')) || [];
+      const payments = JSON.parse(localStorage.getItem('payments')) || [];
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+
+      // Update stats
+      document.getElementById('totalBookings').textContent = reservations.length;
+      document.getElementById('pendingBookings').textContent = reservations.filter(r => r.status.includes('Pending')).length;
+      document.getElementById('totalRevenue').textContent = '₱' + payments.reduce((sum, p) => sum + p.amount, 0).toLocaleString();
+      document.getElementById('totalUsers').textContent = users.length;
+
+      // Load tables
+      loadBookingsTable(reservations);
+      loadPaymentsTable(payments);
+      loadUsersTable(users, reservations);
+      loadReviewsTable(reviews);
+      loadRevenueStats(payments);
+      // Support UI
+      try { loadSupportConversations(); updateAdminBadge(); } catch(e){ /* ignore */ }
+    }
+
+    function loadBookingsTable(reservations) {
+      const table = document.getElementById('bookingsTable');
+      
+      if (reservations.length === 0) {
+        table.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999;">No bookings yet</td></tr>';
+        return;
+      }
+
+      table.innerHTML = reservations.slice(0, 10).reverse().map(booking => `
+        <tr>
+          <td>${booking.id}</td>
+          <td>${booking.fullName}</td>
+          <td>${booking.productName}</td>
+          <td>${new Date(booking.rentalDate).toLocaleDateString()}</td>
+          <td>₱${booking.price.toLocaleString()}</td>
+          <td><span class="status-badge ${getStatusClass(booking.status)}">${booking.status}</span></td>
+          <td>
+            ${booking.status.includes('Pending') ? 
+              `<button class="action-btn btn-approve" onclick="approveBooking('${booking.id}')">Approve</button>
+               <button class="action-btn btn-reject" onclick="cancelBooking('${booking.id}')">Cancel</button>` : 
+              `<button class="action-btn btn-edit" onclick="viewBooking('${booking.id}')">View</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function loadPaymentsTable(payments) {
+      const table = document.getElementById('paymentsTable');
+      
+      if (payments.length === 0) {
+        table.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999;">No payments yet</td></tr>';
+        return;
+      }
+
+      table.innerHTML = payments.slice(0, 10).reverse().map(payment => `
+        <tr>
+          <td>${payment.id}</td>
+          <td>${payment.reservationId}</td>
+          <td>${payment.customerName}</td>
+          <td>₱${payment.amount.toLocaleString()}</td>
+          <td>${payment.method.toUpperCase()}</td>
+          <td><span class="status-badge ${payment.status.includes('Pending') ? 'status-pending' : 'status-confirmed'}">${payment.status}</span></td>
+          <td>
+            ${payment.status.includes('Pending') ? 
+              `<button class="action-btn btn-approve" onclick="approvePayment('${payment.id}')">Approve</button>
+               <button class="action-btn btn-reject" onclick="rejectPayment('${payment.id}')">Reject</button>` : 
+              `<button class="action-btn btn-edit" onclick="viewPayment('${payment.id}')">View</button>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function loadUsersTable(users, reservations) {
+      const table = document.getElementById('usersTable');
+      
+      if (users.length === 0) {
+        table.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">No registered users</td></tr>';
+        return;
+      }
+
+      table.innerHTML = users.map(user => {
+        const userBookings = reservations.filter(r => r.email === user.email).length;
+        return `
+          <tr>
+            <td>${user.username}</td>
+            <td>${user.fullName}</td>
+            <td>${user.email}</td>
+            <td>${user.phone}</td>
+            <td>${new Date(user.registeredDate).toLocaleDateString()}</td>
+            <td>${userBookings}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function loadReviewsTable(reviews) {
+      const container = document.getElementById('reviewsTable');
+      
+      if (reviews.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #999;">No reviews yet</p>';
+        return;
+      }
+
+      container.innerHTML = reviews.slice(0, 5).reverse().map(review => `
+        <div style="background: #333; padding: 1em; margin-bottom: 1em; border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5em;">
+            <strong style="color: #f69;">${review.name}</strong>
+            <span style="color: #ffd700;">${'★'.repeat(review.rating)}</span>
+          </div>
+          <p style="color: #ddd;">${review.text}</p>
+          <small style="color: #999;">${new Date(review.date).toLocaleString()}</small>
+        </div>
+      `).join('');
+    }
+
+    function loadRevenueStats(payments) {
+      const stats = document.getElementById('revenueStats');
+      
+      const today = new Date();
+      const thisMonth = payments.filter(p => {
+        const paymentDate = new Date(p.paymentDate);
+        return paymentDate.getMonth() === today.getMonth() && 
+               paymentDate.getFullYear() === today.getFullYear();
+      });
+
+      const thisMonthRevenue = thisMonth.reduce((sum, p) => sum + p.amount, 0);
+      const avgBookingValue = payments.length > 0 ? payments.reduce((sum, p) => sum + p.amount, 0) / payments.length : 0;
+
+      stats.innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5em;">
+          <div>
+            <h4 style="color: #f69;">This Month</h4>
+            <p style="font-size: 1.5em;">₱${thisMonthRevenue.toLocaleString()}</p>
+          </div>
+          <div>
+            <h4 style="color: #f69;">Average Booking</h4>
+            <p style="font-size: 1.5em;">₱${avgBookingValue.toLocaleString(undefined, {maximumFractionDigits: 0})}</p>
+          </div>
+          <div>
+            <h4 style="color: #f69;">Total Transactions</h4>
+            <p style="font-size: 1.5em;">${payments.length}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function getStatusClass(status) {
+      if (status.includes('Pending')) return 'status-pending';
+      if (status.includes('Confirmed') || status.includes('Awaiting')) return 'status-confirmed';
+      if (status.includes('Completed')) return 'status-completed';
+      if (status.includes('Cancelled')) return 'status-cancelled';
+      return 'status-pending';
+    }
+
+    function approveBooking(bookingId) {
+      let reservations = JSON.parse(localStorage.getItem('reservations')) || [];
+      const index = reservations.findIndex(r => r.id === bookingId);
+      
+      if (index > -1) {
+        reservations[index].status = 'Confirmed';
+        localStorage.setItem('reservations', JSON.stringify(reservations));
+        alert('Booking approved!');
+        loadAdminDashboard();
+      }
+    }
+
+    function cancelBooking(bookingId) {
+      if (!confirm('Cancel this booking?')) return;
+      
+      let reservations = JSON.parse(localStorage.getItem('reservations')) || [];
+      const index = reservations.findIndex(r => r.id === bookingId);
+      
+      if (index > -1) {
+        reservations[index].status = 'Cancelled';
+        localStorage.setItem('reservations', JSON.stringify(reservations));
+        alert('Booking cancelled!');
+        loadAdminDashboard();
+      }
+    }
+
+    function approvePayment(paymentId) {
+      let payments = JSON.parse(localStorage.getItem('payments')) || [];
+      const index = payments.findIndex(p => p.id === paymentId);
+      
+      if (index > -1) {
+        payments[index].status = 'Verified';
+        localStorage.setItem('payments', JSON.stringify(payments));
+        
+        // Also update related booking
+        const payment = payments[index];
+        let reservations = JSON.parse(localStorage.getItem('reservations')) || [];
+        const resIndex = reservations.findIndex(r => r.id === payment.reservationId);
+        if (resIndex > -1) {
+          reservations[resIndex].status = 'Confirmed';
+          localStorage.setItem('reservations', JSON.stringify(reservations));
+        }
+        
+        alert('Payment approved!');
+        loadAdminDashboard();
+      }
+    }
+
+    function rejectPayment(paymentId) {
+      if (!confirm('Reject this payment?')) return;
+      
+      let payments = JSON.parse(localStorage.getItem('payments')) || [];
+      const index = payments.findIndex(p => p.id === paymentId);
+      
+      if (index > -1) {
+        payments[index].status = 'Rejected';
+        localStorage.setItem('payments', JSON.stringify(payments));
+        alert('Payment rejected!');
+        loadAdminDashboard();
+      }
+    }
+
+    function viewBooking(bookingId) {
+      alert('Viewing booking ' + bookingId);
+    }
+
+    function viewPayment(paymentId) {
+      alert('Viewing payment ' + paymentId);
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem('isAdmin');
+      window.location.href = 'index.html';
+    }
+
+    // Support messages admin UI
+    let selectedConversationId = null;
+
+    function updateAdminBadge() {
+      try {
+        const msgs = getSupportMessages();
+        const unread = msgs.filter(m => !m.read && m.sender !== 'admin').length;
+        const badge = document.getElementById('adminUnreadBadge');
+        if (!badge) return;
+        if (unread > 0) { badge.style.display = 'inline-block'; badge.textContent = unread; } else { badge.style.display = 'none'; }
+      } catch (e) { console.warn('badge update', e); }
+    }
+
+    function loadSupportConversations() {
+      const convList = document.getElementById('conversationsList');
+      const conv = getConversations();
+      convList.innerHTML = '';
+      const keys = Object.keys(conv).sort((a,b) => {
+        const aLast = conv[a].length ? conv[a][conv[a].length-1].timestamp : 0;
+        const bLast = conv[b].length ? conv[b][conv[b].length-1].timestamp : 0;
+        return bLast - aLast;
+      });
+
+      if (keys.length === 0) {
+        convList.innerHTML = '<p style="color:#999; text-align:center;">No conversations</p>';
+        return;
+      }
+
+      keys.forEach(id => {
+        const messages = conv[id];
+        const last = messages[messages.length-1];
+        const unread = messages.some(m => !m.read && m.sender !== 'admin');
+        const el = document.createElement('div');
+        el.style.padding = '0.5em';
+        el.style.borderBottom = '1px solid #222';
+        el.style.cursor = 'pointer';
+        el.innerHTML = `<strong style="color:#fff">${last.email || id}</strong><br><small style="color:#999">${new Date(last.timestamp).toLocaleString()}</small>${unread?'<div style="color:#ff6961; font-weight:bold;"> • new</div>':''}`;
+        el.onclick = () => { openConversation(id); };
+        convList.appendChild(el);
+      });
+    }
+
+    function openConversation(id) {
+      selectedConversationId = id;
+      const thread = document.getElementById('conversationThread');
+      const msgs = getConversation(id) || [];
+      thread.innerHTML = '';
+      msgs.forEach(m => {
+        const el = document.createElement('div');
+        el.style.marginBottom = '0.5em';
+        el.style.padding = '0.5em';
+        el.style.borderRadius = '6px';
+        el.style.background = m.sender === 'admin' ? '#163' : '#222';
+        el.style.color = '#fff';
+        el.innerHTML = `<div style="font-size:0.9em; color:#ccc">${m.sender} • ${new Date(m.timestamp).toLocaleString()}</div><div style="margin-top:0.25em">${m.text}</div>`;
+        thread.appendChild(el);
+      });
+      thread.scrollTop = thread.scrollHeight;
+      markConversationRead(id);
+      loadSupportConversations();
+    }
+
+    document.getElementById('sendSupportBtn').onclick = function() {
+      const input = document.getElementById('supportReplyInput');
+      const text = input.value.trim();
+      if (!selectedConversationId) { alert('Select a conversation first'); return; }
+      if (!text) return;
+
+      const msg = {
+        id: 'MSG' + Date.now(),
+        conversationId: selectedConversationId,
+        email: selectedConversationId,
+        sender: 'admin',
+        text,
+        timestamp: Date.now(),
+        // mark admin-sent messages as unread so the guest/tab will display them
+        read: false
+      };
+
+      // persist and broadcast so other tabs (the guest) receive this immediately
+      try {
+        if (typeof addSupportMessageBroadcast === 'function') {
+          addSupportMessageBroadcast(msg);
+        } else {
+          addSupportMessage(msg);
+        }
+      } catch (e) {
+        console.warn('send admin msg', e);
+        addSupportMessage(msg);
+      }
+
+      input.value = '';
+      // refresh thread in admin view (this will also mark existing messages read)
+      openConversation(selectedConversationId);
+    };
+
+    // Initialize support UI after dashboard loads
+    (function initSupportUI(){
+      try { loadSupportConversations(); } catch(e){ console.warn('support init', e); }
+    })();
+
+    // Resolve/Delete handlers
+    document.getElementById('resolveConvBtn').onclick = function() {
+      if (!selectedConversationId) return alert('Select a conversation first');
+      if (!confirm('Mark this conversation as resolved?')) return;
+      resolveConversationBroadcast(selectedConversationId);
+      openConversation(selectedConversationId);
+      updateAdminBadge();
+      showToast('Conversation resolved');
+    };
+
+    document.getElementById('deleteConvBtn').onclick = function() {
+      if (!selectedConversationId) return alert('Select a conversation first');
+      if (!confirm('Permanently delete this conversation?')) return;
+      deleteConversationBroadcast(selectedConversationId);
+      selectedConversationId = null;
+      loadSupportConversations();
+      document.getElementById('conversationThread').innerHTML = '';
+      updateAdminBadge();
+      showToast('Conversation deleted');
+    };
+
+    // Listen for supportMessages changes in other tabs (real-time-ish)
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'supportMessages') {
+        loadSupportConversations();
+        updateAdminBadge();
+        // if current conversation changed, refresh it
+        if (selectedConversationId) openConversation(selectedConversationId);
+      }
+    });
+
+    // BroadcastChannel real-time listener
+    try {
+      if (supportChannel) {
+        supportChannel.onmessage = (ev) => {
+          const data = ev.data || {};
+          if (data.type === 'new-message') {
+            loadSupportConversations();
+            updateAdminBadge();
+            showToast('New message received');
+            if (selectedConversationId && data.message.conversationId === selectedConversationId) {
+              openConversation(selectedConversationId);
+            }
+          } else if (data.type === 'reservations-updated' || data.type === 'payments-updated') {
+            // refresh stats/tables
+            loadAdminDashboard();
+            showToast('Dashboard updated');
+          } else if (data.type === 'conversation-resolved' || data.type === 'conversation-deleted') {
+            loadSupportConversations(); updateAdminBadge();
+            if (selectedConversationId === data.id) {
+              document.getElementById('conversationThread').innerHTML = '';
+            }
+          }
+        };
+      }
+    } catch (e) { console.warn('supportChannel admin', e); }
+
+    // Storage event fallback: when reservations/payments/supportMessages change, refresh
+    window.addEventListener('storage', (e) => {
+      if (!e.key) return;
+      if (e.key === 'reservations' || e.key === 'payments' || e.key === 'supportMessages') {
+        try { loadAdminDashboard(); } catch (err) { console.warn('storage reload admin', err); }
+      }
+    });
+
+    // Simple toast notification
+    function showToast(msg) {
+      let t = document.getElementById('adminToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'adminToast';
+        t.style.position = 'fixed';
+        t.style.right = '20px';
+        t.style.bottom = '20px';
+        t.style.background = 'linear-gradient(135deg,#111,#222)';
+        t.style.color = '#fff';
+        t.style.padding = '0.8em 1em';
+        t.style.borderRadius = '8px';
+        t.style.boxShadow = '0 8px 20px rgba(0,0,0,0.5)';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      setTimeout(() => { t.style.opacity = '0'; }, 3000);
+    }
+
+    // ---- Revenue change pulse: remember previous value and pulse when it changes ----
+    try {
+      window.__lastAdminRevenue = window.__lastAdminRevenue || 0;
+      const origLoadAdminDashboard = loadAdminDashboard;
+      loadAdminDashboard = function() {
+        try {
+          origLoadAdminDashboard();
+        } finally {
+          try {
+            const el = document.getElementById('totalRevenue');
+            const statsEl = document.getElementById('revenueStats');
+            if (!el) return;
+            const text = (el.textContent || '');
+            const num = parseFloat(text.replace(/[^0-9.-]+/g, '')) || 0;
+            if (num !== window.__lastAdminRevenue) {
+              el.classList.add('pulse-highlight');
+              if (statsEl) statsEl.classList.add('pulse-highlight');
+              setTimeout(() => { try { el.classList.remove('pulse-highlight'); if (statsEl) statsEl.classList.remove('pulse-highlight'); } catch (e){} }, 1200);
+              window.__lastAdminRevenue = num;
+            }
+          } catch (err) { console.warn('revenue pulse error', err); }
+        }
+      };
+    } catch (e) { console.warn('init revenue pulse', e); }
+  </script>
+</body>
+</html>
